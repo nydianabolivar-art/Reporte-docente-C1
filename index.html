@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Interactivo - Cursos de Cálculo</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a3a52;
+            --accent: #d97706;
+            --light-bg: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, #2d5a7b 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid var(--accent);
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* NAVEGACIÓN POR TABS */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--border-color);
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* FILTROS */
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .filter-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-item label {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-item select {
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+
+        /* MÉTRICAS */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            border-top: 4px solid var(--accent);
+        }
+
+        .metric-label {
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .metric-detail {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        /* GRÁFICOS */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .chart-title {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 16px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+        }
+
+        /* TABLA */
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tr:hover {
+            background: var(--light-bg);
+        }
+
+        .course-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .course-diferencial {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .course-integral {
+            background: #fef08a;
+            color: #854d0e;
+        }
+
+        .course-multivariado {
+            background: #e9d5ff;
+            color: #6b21a8;
+        }
+
+        .percentage {
+            font-weight: 600;
+            color: var(--accent);
+            text-align: center;
+        }
+
+        /* TABS CONTENT */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* RESUMEN POR CURSO */
+        .curso-resumen {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .curso-titulo {
+            color: var(--primary);
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .curso-contenido {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .info-box {
+            padding: 16px;
+            background: var(--light-bg);
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .metrics-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-group {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-tabs {
+                gap: 5px;
+            }
+
+            .tab-btn {
+                padding: 8px 16px;
+                font-size: 12px;
+            }
+
+            table {
+                font-size: 11px;
+            }
+
+            td, th {
+                padding: 8px 10px;
+            }
+        }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: white;
+            font-size: 12px;
+            margin-top: 40px;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Dashboard Interactivo - Cursos de Cálculo</h1>
+            <p class="subtitle">Diferencial | Integral | Multivariado - Corte 1</p>
+        </header>
+
+        <!-- NAVEGACIÓN -->
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="mostrarTab('general')">📈 General</button>
+            <button class="tab-btn" onclick="mostrarTab('diferencial')">📐 Diferencial</button>
+            <button class="tab-btn" onclick="mostrarTab('integral')">∫ Integral</button>
+            <button class="tab-btn" onclick="mostrarTab('multivariado')">🎯 Multivariado</button>
+            <button class="tab-btn" onclick="mostrarTab('tabla')">📋 Datos Detallados</button>
+        </div>
+
+        <!-- FILTROS -->
+        <div class="filters">
+            <div class="filter-group">
+                <div class="filter-item">
+                    <label for="curso-filter">Filtrar por Curso:</label>
+                    <select id="curso-filter" onchange="actualizarGraficos()">
+                        <option value="">Todos los cursos</option>
+                        <option value="Cálculo Diferencial">Cálculo Diferencial</option>
+                        <option value="Cálculo Integral">Cálculo Integral</option>
+                        <option value="Cálculo Multivariado">Cálculo Multivariado</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label for="docente-filter">Filtrar por Docente:</label>
+                    <select id="docente-filter" onchange="actualizarGraficos()">
+                        <option value="">Todos los docentes</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: GENERAL -->
+        <div id="general" class="tab-content active">
+            <div class="metrics-grid" id="metricsGeneral"></div>
+
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <div class="chart-title">Reportes por Curso</div>
+                    <div class="chart-wrapper">
+                        <canvas id="courseChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-title">Cobertura Temática por Curso</div>
+                    <div class="chart-wrapper">
+                        <canvas id="coberturaChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-title">Tipo de Evaluación</div>
+                    <div class="chart-wrapper">
+                        <canvas id="evaluacionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: CÁLCULO DIFERENCIAL -->
+        <div id="diferencial" class="tab-content">
+            <div class="curso-resumen">
+                <div class="curso-titulo">Cálculo Diferencial - Resumen</div>
+                <div class="curso-contenido">
+                    <div class="info-box">
+                        <div class="info-label">Total de Grupos</div>
+                        <div class="info-value" id="diff-grupos">4</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-label">Cobertura de Temas</div>
+                        <div class="info-value">83.3%</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-label">Estado</div>
+                        <div class="info-value" style="color: var(--success);">✓ Excelente</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: CÁLCULO INTEGRAL -->
+        <div id="integral" class="tab-content">
+            <div class="curso-resumen">
+                <div class="curso-titulo">Cálculo Integral - Resumen</div>
+                <div class="curso-contenido">
+                    <div class="info-box">
+                        <div class="info-label">Total de Grupos</div>
+                        <div class="info-value" id="int-grupos">5</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-label">Cobertura de Temas</div>
+                        <div class="info-value">60.0%</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-label">Estado</div>
+                        <div class="info-value" style="color: var(--warning);">⚠ Crítico</div>
+                    </div>
+                </div>
+            </div>
+            <div style="background: white; padding: 20px; border-radius: 12px; margin-top: 20px;">
+                <p style="color: var(--danger); font-weight: 600;">⚠️ Nota Importante:</p>
+                <p style="color: var(--text-muted); margin-top: 10px;">Existe disparidad significativa entre docentes. Oscar Amaya cubre 40% de temas, mientras que Sebastian Merchan cubre 100%. Se recomienda coordinación urgente.</p>
+            </div>
+        </div>
+
+        <!-- TAB: CÁLCULO MULTIVARIADO -->
+        <div id="multivariado" class="tab-content">
+            <div class="curso-resumen">
+                <div class="curso-titulo">Cálculo Multivariado - Resumen</div>
+                <div class="curso-contenido">
+                    <div class="info-box">
+                        <div class="info-label">Total de Grupos</div>
+                        <div class="info-value" id="multi-grupos">1</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-label">Cobertura de Temas</div>
+                        <div class="info-value">33.3%</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-label">Estado</div>
+                        <div class="info-value" style="color: var(--success);">✓ Apropiado (Fase 1)</div>
+                    </div>
+                </div>
+            </div>
+            <div style="background: white; padding: 20px; border-radius: 12px; margin-top: 20px;">
+                <p style="color: var(--success); font-weight: 600;">✓ Buena Base Inicial:</p>
+                <p style="color: var(--text-muted); margin-top: 10px;">Docente Sebastian Merchan ha cubierto correctamente los sistemas coordenados y funciones vectoriales. Secuencia adecuada para próximos cortes: derivadas → integrales.</p>
+            </div>
+        </div>
+
+        <!-- TAB: TABLA DATOS -->
+        <div id="tabla" class="tab-content">
+            <div class="table-container">
+                <table id="reportTable"></table>
+            </div>
+        </div>
+
+        <footer>
+            © 2026 Ciencias Básicas - Universidad Compensar | Dashboard Interactivo v1.0
+        </footer>
+    </div>
+
+    <script>
+        const dashboardData = {
+            "total_reportes": 10,
+            "docentes": 3,
+            "por_curso": {
+                "Cálculo Integral": 5,
+                "Cálculo Diferencial": 4,
+                "Cálculo Multivariado": 1
+            },
+            "cobertura": {
+                "Cálculo Diferencial": 83.3,
+                "Cálculo Integral": 60.0,
+                "Cálculo Multivariado": 33.3
+            },
+            "evaluacion_types": {
+                "Prueba escrita;Tipo pruebas Saber;": 6,
+                "Tipo pruebas Saber;Prueba escrita;": 3,
+                "Prueba escrita;": 1
+            },
+            "reportes": [
+                {"no": 1, "docente": "Richard Eduardo Sanchez Mendez", "curso": "Cálculo Diferencial", "corte": "Corte 1", "grupo": "AV68-239-3D DB", "evaluacion": "Prueba escrita;", "act1": "Taller 01: Clasificación y grá", "por1": 20.0, "act2": "Taller 02: Dominio, rango y ap", "por2": 20.0, "formativa": "Sí"},
+                {"no": 2, "docente": "Oscar Andres Amaya Torres", "curso": "Cálculo Diferencial", "corte": "Corte 1", "grupo": "AV68-239-3B NB", "evaluacion": "Prueba escrita;Tipo pruebas Saber;", "act1": "Taller de Rectas y posición re", "por1": 20.0, "act2": "Taller de Dominio de Funciones", "por2": 20.0, "formativa": "Sí"},
+                {"no": 3, "docente": "Oscar Andres Amaya Torres", "curso": "Cálculo Diferencial", "corte": "Corte 1", "grupo": "AV68-2312-2A NB", "evaluacion": "Prueba escrita;Tipo pruebas Saber;", "act1": "Taller de Rectas y posición re", "por1": 20.0, "act2": "Taller de dominio de funciones", "por2": 20.0, "formativa": "Sí"},
+                {"no": 4, "docente": "Oscar Andres Amaya Torres", "curso": "Cálculo Diferencial", "corte": "Corte 1", "grupo": "AV68-2316-2A NB", "evaluacion": "Prueba escrita;Tipo pruebas Saber;", "act1": "Taller de rectas y posición re", "por1": 20.0, "act2": "Taller de dominio de funciones", "por2": 20.0, "formativa": "Sí"},
+                {"no": 5, "docente": "Oscar Andres Amaya Torres", "curso": "Cálculo Integral", "corte": "Corte 1", "grupo": "AV68-234N-5A NB", "evaluacion": "Prueba escrita;Tipo pruebas Saber;", "act1": "Taller integrales indefinidas", "por1": 20.0, "act2": "Taller de soluciones particula", "por2": 20.0, "formativa": "Sí"},
+                {"no": 6, "docente": "Oscar Andres Amaya Torres", "curso": "Cálculo Integral", "corte": "Corte 1", "grupo": "AV68-232-5A NB", "evaluacion": "Tipo pruebas Saber;Prueba escrita;", "act1": "Taller de integrales indefinid", "por1": 20.0, "act2": "Taller de soluciones particula", "por2": 20.0, "formativa": "Sí"},
+                {"no": 7, "docente": "Oscar Andres Amaya Torres", "curso": "Cálculo Integral", "corte": "Corte 1", "grupo": "AV68-239-5A NB", "evaluacion": "Tipo pruebas Saber;Prueba escrita;", "act1": "Taller de integrales indefinid", "por1": 20.0, "act2": "Taller de soluciones particula", "por2": 20.0, "formativa": "Sí"},
+                {"no": 8, "docente": "Sebastian Camilo Merchan Avellaneda", "curso": "Cálculo Integral", "corte": "Corte 1", "grupo": "AV68-2313-3A NB", "evaluacion": "Prueba escrita;Tipo pruebas Saber;", "act1": "TALLER COLABORATIVO", "por1": 30.0, "act2": "CUSTIONARIO DE SEGUIMINETO", "por2": 30.0, "formativa": "Sí"},
+                {"no": 9, "docente": "Sebastian Camilo Merchan Avellaneda", "curso": "Cálculo Integral", "corte": "Corte 1", "grupo": "AV68-239-5C NB", "evaluacion": "Prueba escrita;Tipo pruebas Saber;", "act1": "TALLER COLABORATIVO", "por1": 30.0, "act2": "CUESTIONARIO DE SEGUIMIENTO", "por2": 30.0, "formativa": "Sí"},
+                {"no": 10, "docente": "Sebastian Camilo Merchan Avellaneda", "curso": "Cálculo Multivariado", "corte": "Corte 1", "grupo": "AV68-232-6B NB", "evaluacion": "Tipo pruebas Saber;Prueba escrita;", "act1": "TALLER COLABORATIVO", "por1": 30.0, "act2": "CUESTIONARIO DE SEGUIMIENTO", "por2": 30.0, "formativa": "Sí"}
+            ]
+        };
+
+        // Gráficos
+        let courseChart, coberturaChart, evaluacionChart;
+
+        function inicializarDashboard() {
+            // Llenar métricas generales
+            renderMetricas();
+            
+            // Llenar select de docentes
+            const docentes = [...new Set(dashboardData.reportes.map(r => r.docente))];
+            const docenteSelect = document.getElementById('docente-filter');
+            docentes.forEach(doc => {
+                const option = document.createElement('option');
+                option.value = doc;
+                option.textContent = doc;
+                docenteSelect.appendChild(option);
+            });
+
+            // Crear gráficos
+            crearGraficosCurso();
+            crearGraficoCurso();
+            crearGraficoEvaluacion();
+            
+            // Renderizar tabla
+            renderTable(dashboardData.reportes);
+        }
+
+        function renderMetricas() {
+            const html = `
+                <div class="metric-card">
+                    <div class="metric-label">Total de Reportes</div>
+                    <div class="metric-value">${dashboardData.total_reportes}</div>
+                    <div class="metric-detail">De cursos de cálculo</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Docentes</div>
+                    <div class="metric-value">${dashboardData.docentes}</div>
+                    <div class="metric-detail">Reportantes</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Cálculo Integral</div>
+                    <div class="metric-value">5</div>
+                    <div class="metric-detail">Reportes</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Cálculo Diferencial</div>
+                    <div class="metric-value">4</div>
+                    <div class="metric-detail">Reportes</div>
+                </div>
+            `;
+            document.getElementById('metricsGeneral').innerHTML = html;
+        }
+
+        function crearGraficoCurso() {
+            const ctx = document.getElementById('courseChart').getContext('2d');
+            const labels = Object.keys(dashboardData.por_curso);
+            const values = Object.values(dashboardData.por_curso);
+            
+            courseChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: ['#3b82f6', '#f59e0b', '#8b5cf6'],
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { font: { size: 12 }, padding: 12 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function crearGraficosCurso() {
+            const ctx = document.getElementById('coberturaChart').getContext('2d');
+            const labels = Object.keys(dashboardData.cobertura);
+            const values = Object.values(dashboardData.cobertura);
+            const colors = [values.map(v => v >= 80 ? '#10b981' : (v >= 50 ? '#f59e0b' : '#ef4444'))];
+            
+            coberturaChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Cobertura %',
+                        data: values,
+                        backgroundColor: ['#10b981', '#f59e0b', '#f59e0b'],
+                        borderRadius: 6,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { beginAtZero: true, max: 100 } }
+                }
+            });
+        }
+
+        function crearGraficoEvaluacion() {
+            const ctx = document.getElementById('evaluacionChart').getContext('2d');
+            const labels = ['Prueba escrita +\nPruebas Saber', 'Pruebas Saber +\nPrueba escrita', 'Solo Prueba\nescrita'];
+            const values = [6, 3, 1];
+            
+            evaluacionChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Cantidad',
+                        data: values,
+                        backgroundColor: '#d97706',
+                        borderRadius: 6,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { beginAtZero: true, max: 7 } }
+                }
+            });
+        }
+
+        function renderTable(datos) {
+            const thead = `
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Docente</th>
+                        <th>Curso</th>
+                        <th>Grupo</th>
+                        <th>Evaluación</th>
+                        <th>Act. 1</th>
+                        <th>% A1</th>
+                        <th>Act. 2</th>
+                        <th>% A2</th>
+                        <th>Formativas</th>
+                    </tr>
+                </thead>
+            `;
+
+            const tbody = datos.map(d => {
+                const courseBadge = getCourseClass(d.curso);
+                return `
+                    <tr>
+                        <td>${d.no}</td>
+                        <td>${d.docente}</td>
+                        <td><span class="course-badge ${courseBadge}">${d.curso.substring(0, 12)}</span></td>
+                        <td>${d.grupo}</td>
+                        <td>${d.evaluacion.substring(0, 20)}</td>
+                        <td>${d.act1}</td>
+                        <td class="percentage">${d.por1}%</td>
+                        <td>${d.act2}</td>
+                        <td class="percentage">${d.por2}%</td>
+                        <td>${d.formativa}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('reportTable').innerHTML = thead + '<tbody>' + tbody + '</tbody>';
+        }
+
+        function getCourseClass(curso) {
+            if (curso.includes('Diferencial')) return 'course-diferencial';
+            if (curso.includes('Integral')) return 'course-integral';
+            if (curso.includes('Multivariado')) return 'course-multivariado';
+            return '';
+        }
+
+        function mostrarTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function actualizarGraficos() {
+            const cursoFilter = document.getElementById('curso-filter').value;
+            const docenteFilter = document.getElementById('docente-filter').value;
+
+            let datosFiltered = dashboardData.reportes;
+
+            if (cursoFilter) {
+                datosFiltered = datosFiltered.filter(r => r.curso === cursoFilter);
+            }
+            if (docenteFilter) {
+                datosFiltered = datosFiltered.filter(r => r.docente === docenteFilter);
+            }
+
+            renderTable(datosFiltered);
+        }
+
+        // Inicializar al cargar
+        document.addEventListener('DOMContentLoaded', inicializarDashboard);
+    </script>
+</body>
+</html>
